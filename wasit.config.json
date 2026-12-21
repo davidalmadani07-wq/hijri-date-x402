@@ -14,7 +14,7 @@
       "network": "stellar:testnet",
       "operatedByMe": true,
       "pinned": {
-        "payTo": "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+        "payTo": "GBIHPHIWRU3BW3IXDFPLKXUQK6DDX35YMJELE6SFSN22CGMIOZZVNFVW",
         "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
       }
     },
@@ -32,18 +32,19 @@
   },
   "endpoints": [
     {
-      "name": "paid",
+      "name": "convert",
       "protocol": "x402",
-      "path": "/paid",
+      "path": "/convert",
       "method": "POST",
       "body": {
-        "topic": "stellar"
+        "date": "2026-12-22",
+        "to": "hijri"
       },
       "reject": {
         "body": {
-          "note": "no topic here"
+          "note": "no date here"
         },
-        "note": "a body without topic must be refused"
+        "note": "a body without date and to must be refused"
       }
     }
   ]

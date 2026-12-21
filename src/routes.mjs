@@ -1,19 +1,21 @@
-// The seller's routes, as an Express router: one free route (/health) and one paid route (POST /paid). Kept apart
+// The seller's routes, as an Express router: one free route (/health) and one paid route (POST /convert), which
+// converts a date between the Gregorian and the Hijri calendar (the conversion is in src/hijri.mjs). Kept apart
 // from server.mjs so the tests can run them against a stand-in facilitator, without a network.
 // server.mjs creates the Express app and mounts this router. Not named app.mjs or index.mjs: hosts such as Vercel
 // take app.*, index.* and server.* (also under src/) as the entrypoint, and the entrypoint must import express.
 //
-// The route answers 400 to a body without `topic`. The payment middleware has verified the payment by then, and it
+// The route answers 400 to a body without a valid `date` and `to`. The payment middleware has verified the payment by then, and it
 // does not settle it because the answer is 400 or above: that is the request wasit.config.json declares invalid
 // (its `reject` case), which Wasit's check X402-11 sends to prove that a refused request is not charged.
 // Note: @x402/express settles every answer below 400, redirects included. Refuse with 4xx or 5xx only.
 import express from "express";
 import { paymentMiddlewareFromConfig } from "@x402/express";
 import { ExactStellarScheme } from "@x402/stellar/exact/server";
+import { ConversionError, convert } from "./hijri.mjs";
 
 export const PRICE = "$0.01"; // keep it low: on mainnet the run pays it with your own funds
 export const LIFETIME_SECONDS = 60; // how long a signed payment stays valid (maxTimeoutSeconds); X402-11 needs 30 to 300
-export const ROUTE = "/paid";
+export const ROUTE = "/convert";
 
 export function createRoutes({ facilitatorClient, network, payTo }) {
   const router = express.Router();
@@ -33,13 +35,21 @@ export function createRoutes({ facilitatorClient, network, payTo }) {
     ),
   );
 
-  // Paid. Replace this with what your service sells; keep a 4xx answer for a request it must refuse.
+  // Paid: one date conversion. Body: { "date": "YYYY-MM-DD", "to": "hijri" | "gregorian", "calendar"?: ... }.
+  // A request it cannot answer gets 400, so the payment is not settled.
   router.post(ROUTE, express.json({ limit: "16kb" }), (req, res) => {
-    const topic = req.body?.topic;
-    if (typeof topic !== "string" || topic.trim() === "" || topic.length > 200) {
-      return res.status(400).json({ error: "topic is required (a string of 1 to 200 characters)" });
+    const body = req.body;
+    if (body === null || typeof body !== "object" || Array.isArray(body)) {
+      return res.status(400).json({ error: 'send a JSON object: { "date": "YYYY-MM-DD", "to": "hijri" | "gregorian" }' });
     }
-    return res.json({ topic, word: "serendipity", meaning: "a happy accident", network });
+    try {
+      const { date, to, calendar } = body;
+      const result = convert({ date, to, calendar });
+      return res.json({ request: { date, to, calendar: calendar ?? null }, ...result, network });
+    } catch (error) {
+      if (error instanceof ConversionError) return res.status(400).json({ error: error.message });
+      return res.status(500).json({ error: "internal error" });
+    }
   });
 
   // A body that is not JSON, or too large, gets a short JSON error (no stack trace). An error answer is never settled.

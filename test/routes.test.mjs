@@ -77,21 +77,45 @@ for (const network of ["stellar:testnet", "stellar:pubnet"]) {
   });
 }
 
-test("a valid request with a payment is answered 200 and settled once", async () => {
+test("a Gregorian date with a payment is converted to Hijri, answered 200 and settled once", async () => {
   await withSeller("stellar:testnet", async ({ url, facilitator }) => {
-    const response = await pay(url, await challenge(url), JSON.stringify({ topic: "stellar" }));
+    const response = await pay(url, await challenge(url), JSON.stringify({ date: "2026-12-22", to: "hijri" }));
     assert.equal(response.status, 200);
-    assert.equal((await response.json()).topic, "stellar");
+    const answer = await response.json();
+    assert.equal(answer.hijri.date, "1448-07-13");
+    assert.equal(answer.hijri.formatted.id, "13 Rajab 1448 H");
+    assert.equal(answer.gregorian.formatted.id, "Selasa, 22 Desember 2026");
+    assert.equal(answer.calendar, "islamic-umalqura");
     assert.deepEqual(facilitator.calls, { verify: 1, settle: 1 });
   });
 });
 
+test("a Hijri date with a payment is converted to Gregorian, answered 200 and settled once", async () => {
+  await withSeller("stellar:testnet", async ({ url, facilitator }) => {
+    const response = await pay(url, await challenge(url), JSON.stringify({ date: "1447-09-01", to: "gregorian" }));
+    assert.equal(response.status, 200);
+    const answer = await response.json();
+    assert.equal(answer.gregorian.date, "2026-02-18");
+    assert.equal(answer.hijri.monthName.id, "Ramadan");
+    assert.deepEqual(facilitator.calls, { verify: 1, settle: 1 });
+  });
+});
+
+const json = (value) => JSON.stringify(value);
 const refused = [
-  ["the reject case (no topic)", JSON.stringify({ note: "no topic here" }), "application/json", 400],
-  ["an empty topic", JSON.stringify({ topic: "  " }), "application/json", 400],
+  ["the reject case (no date)", json({ note: "no date here" }), "application/json", 400],
+  ["a date without to", json({ date: "2026-12-22" }), "application/json", 400],
+  ["an unknown direction", json({ date: "2026-12-22", to: "julian" }), "application/json", 400],
+  ["a date in the wrong shape", json({ date: "22/12/2026", to: "hijri" }), "application/json", 400],
+  ["a Gregorian date that does not exist", json({ date: "2026-02-30", to: "hijri" }), "application/json", 400],
+  ["a Gregorian date out of range", json({ date: "1850-01-01", to: "hijri" }), "application/json", 400],
+  ["a Hijri month 13", json({ date: "1448-13-01", to: "gregorian" }), "application/json", 400],
+  ["a Hijri year out of range", json({ date: "1200-01-01", to: "gregorian" }), "application/json", 400],
+  ["an unknown calendar", json({ date: "2026-12-22", to: "hijri", calendar: "lunar" }), "application/json", 400],
+  ["a JSON array", json([{ date: "2026-12-22", to: "hijri" }]), "application/json", 400],
   ["a body that is not JSON", "{not json", "application/json", 400],
-  ["a body over 16 KB", JSON.stringify({ topic: "x".repeat(17 * 1024) }), "application/json", 413],
-  ["a body that is not sent as JSON", "topic=stellar", "application/x-www-form-urlencoded", 400],
+  ["a body over 16 KB", json({ date: "x".repeat(17 * 1024), to: "hijri" }), "application/json", 413],
+  ["a body that is not sent as JSON", "date=2026-12-22&to=hijri", "application/x-www-form-urlencoded", 400],
 ];
 for (const [what, body, contentType, status] of refused) {
   test(`${what}: refused with ${status} after the payment is verified, and not settled`, async () => {
