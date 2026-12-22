@@ -1,9 +1,9 @@
 {
-  "name": "wasit-starter",
+  "name": "hijri-date-x402",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A small x402 seller on Stellar, testnet and mainnet, with Wasit's config and GitHub workflow.",
+  "description": "A pay-per-call API that converts dates between the Gregorian and the Hijri calendar, paid with x402 on Stellar.",
   "license": "MIT",
   "scripts": {
     "start": "node server.mjs",
