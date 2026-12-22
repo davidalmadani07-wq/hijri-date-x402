@@ -138,6 +138,35 @@ facilitator on testnet) verifies and settles each payment and pays the network f
 receiving address and, on mainnet, the facilitator's API key in `OZ_API_KEY`. Keep keys in your shell or your host's
 secret settings, never in a file of this repository.
 
+## Future work
+
+Ideas for after the competition. None of them is built yet.
+
+**More paid routes on the same seller**
+
+- Convert many dates in one request (batch), priced a little higher than one date.
+- A whole Hijri month as Gregorian dates, for example every day of Ramadan 1448.
+- The Islamic holidays of a year: Eid al-Fitr, Eid al-Adha, Isra Mi'raj, Mawlid, Islamic New Year.
+- Days between two dates, or a countdown to the next Ramadan.
+- Recommended fasting days in a month: Mondays and Thursdays, the 13th–15th of each Hijri month, Arafah, Ashura.
+
+**Closer to Indonesian practice**
+
+- An "Indonesia" option that applies corrections from the Ministry of Religious Affairs (Kemenag) sighting
+  decisions, so the answer matches the official date when it differs by one day from Umm al-Qura.
+- Prayer times for a date and a city, and the qibla direction for a location, both computed offline.
+
+**For agents**
+
+- Publish the routes as an MCP tool, so an AI assistant can call them and pay per call over x402.
+- A reminder agent that checks the Hijri date each day and sends notices such as "tomorrow is a fasting day".
+- Serve agents that plan events, Hajj or Umrah trips, or school calendars.
+
+**As a product**
+
+- Deploy the seller to a public host and move to mainnet, so it earns real USDC.
+- A small web page where a person enters a date, pays, and sees the answer.
+
 ## License
 
 MIT. Based on the Wasit starter by Wasit Labs.
