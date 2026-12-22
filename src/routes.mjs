@@ -1,4 +1,4 @@
-// The seller's routes, as an Express router: one free route (/health) and one paid route (POST /convert), which
+// The seller's routes, as an Express router: two free routes (the demo page at / and /health) and one paid route (POST /convert), which
 // converts a date between the Gregorian and the Hijri calendar (the conversion is in src/hijri.mjs). Kept apart
 // from server.mjs so the tests can run them against a stand-in facilitator, without a network.
 // server.mjs creates the Express app and mounts this router. Not named app.mjs or index.mjs: hosts such as Vercel
@@ -8,6 +8,7 @@
 // does not settle it because the answer is 400 or above: that is the request wasit.config.json declares invalid
 // (its `reject` case), which Wasit's check X402-11 sends to prove that a refused request is not charged.
 // Note: @x402/express settles every answer below 400, redirects included. Refuse with 4xx or 5xx only.
+import { fileURLToPath } from "node:url";
 import express from "express";
 import { paymentMiddlewareFromConfig } from "@x402/express";
 import { ExactStellarScheme } from "@x402/stellar/exact/server";
@@ -16,9 +17,13 @@ import { ConversionError, convert } from "./hijri.mjs";
 export const PRICE = "$0.01"; // keep it low: on mainnet the run pays it with your own funds
 export const LIFETIME_SECONDS = 60; // how long a signed payment stays valid (maxTimeoutSeconds); X402-11 needs 30 to 300
 export const ROUTE = "/convert";
+const DEMO_PAGE = fileURLToPath(new URL("../public/index.html", import.meta.url));
 
 export function createRoutes({ facilitatorClient, network, payTo }) {
   const router = express.Router();
+
+  // Free: a demo page (public/index.html). It sends POST /convert without a payment and shows the 402 terms.
+  router.get("/", (_req, res) => res.sendFile(DEMO_PAGE));
 
   // Free: Wasit waits for this address before a run (service.ready in wasit.config.json).
   router.get("/health", (_req, res) => res.json({ ok: true, network }));

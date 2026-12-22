@@ -29,7 +29,7 @@ Remove-Item Env:STELLAR_PRIVATE_KEY
 ```
 
 - Result: all 11 checks PASS, exit 0. Cost $0.045 of test USDC.
-- X402-06 settled in tx `f52f581f6fbae2d91d007dcab16ca22a71dea7e3fdbe7aad7bd3035c9e29a85d`.
+- X402-06 settled in tx [f52f581f…](https://stellar.expert/explorer/testnet/tx/f52f581f6fbae2d91d007dcab16ca22a71dea7e3fdbe7aad7bd3035c9e29a85d).
 - X402-11 showed my own refusal message ("to is required"), and the payment for it was not taken.
 - A red `NativeCommandError` block came first in PowerShell. It is only an npm notice, but it looked like an error.
 
@@ -52,7 +52,7 @@ Remove-Item Env:STELLAR_PRIVATE_KEY
   "✅ conformant", challenge 5/5.
 - Added the secrets `WASIT_TESTNET_PAYER` and `OZ_MAINNET_API_KEY`, then merged.
 - [Run on main](https://github.com/davidalmadani07-wq/hijri-date-x402/actions/runs/50991300187): "Wasit (testnet)"
-  11/11 PASS (tx `bc0a7a6db86f34129e03e669749000bbbdb094090287664b030bb88efda7d55c`), "Wasit (mainnet, read-only)"
+  11/11 PASS (tx [bc0a7a6d…](https://stellar.expert/explorer/testnet/tx/bc0a7a6db86f34129e03e669749000bbbdb094090287664b030bb88efda7d55c)), "Wasit (mainnet, read-only)"
   5/5 PASS. The testnet job took about 6–7 minutes, mostly waiting for X402-11.
 
 ## What I would change

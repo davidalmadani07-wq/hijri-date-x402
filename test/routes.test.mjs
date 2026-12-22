@@ -145,3 +145,15 @@ test("/health is free", async () => {
     assert.deepEqual(await response.json(), { ok: true, network: "stellar:testnet" });
   });
 });
+
+test("the demo page at / is free, and settles nothing", async () => {
+  await withSeller("stellar:testnet", async ({ url, facilitator }) => {
+    const response = await fetch(url.replace(ROUTE, "/"));
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /text\/html/);
+    const html = await response.text();
+    assert.match(html, /<title>Hijri Date x402<\/title>/);
+    assert.match(html, /fetch\("convert"/);
+    assert.deepEqual(facilitator.calls, { verify: 0, settle: 0 });
+  });
+});

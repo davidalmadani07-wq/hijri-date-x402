@@ -92,6 +92,13 @@ curl -i -X POST -H "content-type: application/json" -d '{"date":"2026-12-22","to
 
 To call it for real, use any x402 client with a Stellar payer, or let Wasit pay (below).
 
+### Demo page
+
+Open **http://127.0.0.1:4413/** in a browser while the seller runs. Pick a date and a direction, and the page sends
+`POST /convert` **without a payment**. It shows the service's payment request in plain words: the price (0.01 USDC),
+the network, the receiving address, the asset and how long a signed payment stays valid. Below it is an example of
+the answer a paying agent gets. Nothing is paid or signed on this page; the page is in `public/index.html`.
+
 ## Check it with Wasit
 
 Free checks (X402-01 to X402-05, no payment, no Stellar key):
@@ -125,7 +132,8 @@ and 6 of the [starter's README](https://github.com/wasit-labs/wasit-starter#step
 | File | What it does |
 | --- | --- |
 | `src/hijri.mjs` | The conversion: Gregorian ↔ Hijri, names, range and input checks |
-| `src/routes.mjs` | The routes: free `/health`, and the paid `POST /convert` behind the x402 payment middleware |
+| `src/routes.mjs` | The routes: the free demo page `/` and `/health`, and the paid `POST /convert` behind the x402 payment middleware |
+| `public/index.html` | The demo page: sends a request without payment and shows the 402 payment request |
 | `src/settings.mjs` | Reads the network, the facilitator key and the receiving address |
 | `server.mjs` | Starts the seller (port 4413 on testnet, 4414 on mainnet) |
 | `wasit.config.json` | Wasit's config: the environments, the paid route, a valid request and one it must refuse |
@@ -165,7 +173,7 @@ Ideas for after the competition. None of them is built yet.
 **As a product**
 
 - Deploy the seller to a public host and move to mainnet, so it earns real USDC.
-- A small web page where a person enters a date, pays, and sees the answer.
+- Let a person pay on the demo page with a Stellar wallet (for example Freighter) and see the real answer.
 
 ## License
 

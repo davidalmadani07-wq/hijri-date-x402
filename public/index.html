@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hijri Date x402</title>
+<meta name="description" content="Gregorian ↔ Hijri date conversion, sold over x402 on Stellar. A demo of the payment request; nothing is paid here.">
+<style>
+  :root {
+    --bg: #f6f4ee;
+    --card: #ffffff;
+    --ink: #1d2320;
+    --muted: #5d6762;
+    --line: #dcd8cc;
+    --accent: #0f6b4f;
+    --accent-ink: #ffffff;
+    --warn-bg: #fff4d6;
+    --warn-ink: #6b4a00;
+    --code-bg: #f1efe8;
+    --ok: #0f6b4f;
+    --err: #a3261b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121614;
+      --card: #1a1f1c;
+      --ink: #e7ebe8;
+      --muted: #9aa59f;
+      --line: #2d3531;
+      --accent: #3fb78c;
+      --accent-ink: #0c1310;
+      --warn-bg: #3a3017;
+      --warn-ink: #f2d58a;
+      --code-bg: #141916;
+      --ok: #3fb78c;
+      --err: #ff8a7d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; }
+  p { margin: 0 0 12px; }
+  .lead { color: var(--muted); margin-bottom: 20px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .badge { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 0.85rem; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: grid; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+  input, select {
+    font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%;
+  }
+  .full { grid-column: 1 / -1; }
+  button {
+    font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink);
+  }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .hint { font-size: 0.85rem; color: var(--muted); }
+  .status { display: inline-block; font-weight: 700; padding: 2px 10px; border-radius: 6px; background: var(--warn-bg); color: var(--warn-ink); margin-bottom: 12px; }
+  .error { color: var(--err); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 12px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .price { font-size: 1.4rem; font-weight: 700; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+    overflow-x: auto; font-size: 0.85rem; margin: 8px 0 0;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  details summary { cursor: pointer; color: var(--muted); margin-top: 8px; }
+  ol { margin: 0; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  footer { color: var(--muted); font-size: 0.85rem; margin-top: 24px; }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) {
+    form { grid-template-columns: 1fr; }
+    dl { grid-template-columns: 1fr; gap: 0 0; }
+    dd { margin-bottom: 8px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hijri Date x402</h1>
+  <p class="lead">Gregorian ↔ Hijri date conversion, sold to apps and AI agents for <strong>$0.01 in USDC</strong> per answer,
+    paid over <a href="https://www.x402.org/">x402</a> on Stellar.</p>
+  <div class="badges">
+    <span class="badge">POST /convert</span>
+    <span class="badge" id="network-badge">Stellar</span>
+    <span class="badge">Checked by Wasit</span>
+  </div>
+
+  <section class="card">
+    <h2>Ask the service</h2>
+    <p class="hint">This page sends your request <strong>without a payment</strong>, so the service answers with its
+      payment request (HTTP 402). Nothing is paid or signed here.</p>
+    <form id="ask">
+      <label>Date
+        <input id="date" name="date" required pattern="\d{4}-\d{2}-\d{2}" placeholder="YYYY-MM-DD" value="2026-12-22">
+      </label>
+      <label>Direction
+        <select id="to" name="to">
+          <option value="hijri">Gregorian → Hijri</option>
+          <option value="gregorian">Hijri → Gregorian</option>
+        </select>
+      </label>
+      <label class="full">Calendar
+        <select id="calendar" name="calendar">
+          <option value="">islamic-umalqura (default, Umm al-Qura)</option>
+          <option value="islamic-civil">islamic-civil (tabular)</option>
+          <option value="islamic-tbla">islamic-tbla (tabular, astronomical epoch)</option>
+        </select>
+      </label>
+      <div class="full"><button id="send" type="submit">Send request</button></div>
+    </form>
+  </section>
+
+  <section class="card" id="result" hidden aria-live="polite">
+    <span class="status" id="status">402 Payment Required</span>
+    <p id="result-text">To get this answer, the service asks for:</p>
+    <dl id="terms">
+      <dt>Price</dt><dd><span class="price" id="price"></span> <span class="hint" id="amount"></span></dd>
+      <dt>Network</dt><dd id="network"></dd>
+      <dt>Pay to</dt><dd><code id="payto"></code></dd>
+      <dt>Asset</dt><dd><code id="asset"></code></dd>
+      <dt>Scheme</dt><dd id="scheme"></dd>
+      <dt>Valid for</dt><dd id="timeout"></dd>
+      <dt>Network fee</dt><dd id="fees"></dd>
+    </dl>
+    <details>
+      <summary>The request and the decoded <code>PAYMENT-REQUIRED</code> header</summary>
+      <pre><code id="raw-request"></code></pre>
+      <pre><code id="raw"></code></pre>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>What a paying agent gets back</h2>
+    <p class="hint">Example answer for <code>{"date":"2026-12-22","to":"hijri"}</code>, after the payment is settled:</p>
+    <pre><code>{
+  "gregorian": { "date": "2026-12-22",
+    "formatted": { "en": "Tuesday, 22 December 2026", "id": "Selasa, 22 Desember 2026" } },
+  "hijri": { "date": "1448-07-13", "monthName": { "en": "Rajab", "id": "Rajab" },
+    "formatted": { "en": "13 Rajab 1448 AH", "id": "13 Rajab 1448 H" } },
+  "weekday": { "en": "Tuesday", "id": "Selasa" },
+  "calendar": "islamic-umalqura"
+}</code></pre>
+    <p class="hint" style="margin-top:8px">A request the service cannot answer (a wrong date, no direction) gets HTTP 400,
+      and its payment is not taken.</p>
+  </section>
+
+  <section class="card">
+    <h2>How an agent pays</h2>
+    <ol>
+      <li>It sends <code>POST /convert</code> and gets <strong>402</strong> with the terms above.</li>
+      <li>It signs a USDC payment for exactly that amount, to that address, with its own Stellar key.</li>
+      <li>It sends the same request again with the signed payment in the <code>PAYMENT-SIGNATURE</code> header.</li>
+      <li>The facilitator checks and settles the payment on Stellar, and the service sends the answer.</li>
+    </ol>
+  </section>
+
+  <footer>
+    The seller holds no Stellar secret key. Source and test results:
+    <a href="https://github.com/davidalmadani07-wq/hijri-date-x402">github.com/davidalmadani07-wq/hijri-date-x402</a>.
+  </footer>
+</main>
+
+<script>
+  const USDC_DECIMALS = 7; // Stellar's USDC: 1 USDC = 10,000,000 base units
+  const $ = (id) => document.getElementById(id);
+
+  function decodeHeader(value) {
+    const bytes = Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function usd(baseUnits) {
+    const units = Number(baseUnits) / 10 ** USDC_DECIMALS;
+    return units.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 7 });
+  }
+
+  function showError(message) {
+    $("result").hidden = false;
+    $("status").textContent = "Error";
+    $("result-text").textContent = message;
+    $("result-text").className = "error";
+    $("terms").hidden = true;
+  }
+
+  fetch("health").then((r) => r.json()).then((h) => {
+    if (h.network) $("network-badge").textContent = h.network;
+  }).catch(() => {});
+
+  $("ask").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const body = { date: $("date").value.trim(), to: $("to").value };
+    if ($("calendar").value) body.calendar = $("calendar").value;
+    $("send").disabled = true;
+    try {
+      const response = await fetch("convert", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const header = response.headers.get("payment-required");
+      if (response.status !== 402 || !header) {
+        showError(`The service answered HTTP ${response.status} instead of 402.`);
+        return;
+      }
+      const required = decodeHeader(header);
+      const terms = required.accepts[0];
+      $("result").hidden = false;
+      $("terms").hidden = false;
+      $("status").textContent = `${response.status} Payment Required`;
+      $("result-text").className = "";
+      $("result-text").textContent = "To get this answer, the service asks for:";
+      $("price").textContent = `${usd(terms.amount)} USDC`;
+      $("amount").textContent = `(${terms.amount} base units)`;
+      $("network").textContent = terms.network + (terms.network === "stellar:pubnet" ? " (mainnet)" : " (test network)");
+      $("payto").textContent = terms.payTo;
+      $("asset").textContent = terms.asset;
+      $("scheme").textContent = `${terms.scheme}, x402 v${required.x402Version}`;
+      $("timeout").textContent = `${terms.maxTimeoutSeconds} seconds after signing`;
+      $("fees").textContent = terms.extra?.areFeesSponsored ? "paid by the facilitator" : "paid by the payer";
+      $("raw-request").textContent = "POST /convert\n" + JSON.stringify(body, null, 2);
+      $("raw").textContent = JSON.stringify(required, null, 2);
+    } catch (error) {
+      showError("Could not reach the service. Is it running?");
+    } finally {
+      $("send").disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
