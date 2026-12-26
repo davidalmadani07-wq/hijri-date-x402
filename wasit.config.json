@@ -28,6 +28,17 @@
         "payTo": "GCODC5MRQEQTBX5QX4I36NNIO4S4PYOFM3FJPF3VBPVGCSUURC3U6DAI",
         "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
       }
+    },
+    "mainnet-deployed": {
+      "baseUrl": "https://hijri-date-x402.vercel.app",
+      "network": "stellar:pubnet",
+      "operatedByMe": true,
+      "rpcUrl": "https://mainnet.sorobanrpc.com",
+      "maxRunUsd": 1,
+      "pinned": {
+        "payTo": "GCODC5MRQEQTBX5QX4I36NNIO4S4PYOFM3FJPF3VBPVGCSUURC3U6DAI",
+        "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+      }
     }
   },
   "endpoints": [
